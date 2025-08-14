@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmedabad Weather</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #6dd5fa, #2980b9);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        .weather-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        img {
+            width: 80px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Weather Info</h1>
+    <p id="status">Fetching weather...</p>
+    <div class="weather-box" id="weather" style="display:none;">
+        <h2 id="city"></h2>
+        <p><strong>Temperature:</strong> <span id="temp"></span>°C</p>
+        <p><strong>Condition:</strong> <span id="condition"></span></p>
+        <img id="icon" src="" alt="Weather Icon">
+        <p><strong>Humidity:</strong> <span id="humidity"></span>%</p>
+        <p><strong>Wind Speed:</strong> <span id="wind"></span> m/s</p>
+    </div>
+
+    <script>
+        const apiKey = "85cff77c6a45d513687dac3e2c5d48a7"; // 🔹 Replace with your OpenWeatherMap API key
+
+        // Fetch weather by city
+        function getWeatherByCity(city) {
+            fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+                .then(res => res.json())
+                .then(data => displayWeather(data))
+                .catch(() => document.getElementById("status").innerText = "Error fetching data.");
+        }
+
+        // Fetch weather by coordinates
+        function getWeatherByCoords(lat, lon) {
+            fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
+                .then(res => res.json())
+                .then(data => displayWeather(data))
+                .catch(() => document.getElementById("status").innerText = "Error fetching data.");
+        }
+
+        // Display weather data
+        function displayWeather(data) {
+            if (data.cod !== 200) {
+                document.getElementById("status").innerText = "Could not fetch weather.";
+                return;
+            }
+            document.getElementById("status").style.display = "none";
+            document.getElementById("weather").style.display = "block";
+            document.getElementById("city").innerText = data.name;
+            document.getElementById("temp").innerText = data.main.temp;
+            document.getElementById("condition").innerText = data.weather[0].description;
+            document.getElementById("icon").src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+            document.getElementById("humidity").innerText = data.main.humidity;
+            document.getElementById("wind").innerText = data.wind.speed;
+        }
+
+        // Try getting current location, fallback to Ahmedabad
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    getWeatherByCoords(position.coords.latitude, position.coords.longitude);
+                },
+                () => {
+                    getWeatherByCity("Ahmedabad");
+                }
+            );
+        } else {
+            getWeatherByCity("Ahmedabad");
+        }
+    </script>
+</body>
+</html>
